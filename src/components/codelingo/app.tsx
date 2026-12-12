@@ -17,8 +17,21 @@ export function App() {
   const completeLesson = useProgress((state) => state.completeLesson);
 
   useEffect(() => {
-    void useProgress.persist.rehydrate();
+    void Promise.resolve(useProgress.persist.rehydrate()).then(() => {
+      const done = useProgress.getState().completed;
+      const current = allLessons().find(item => !done.includes(item.id));
+      setScreen(current ? {name: "lesson", id: current.id} : {name: "path"});
+    });
   }, []);
+
+  useEffect(() => {
+    window.scrollTo(0,0);
+    const title = document.querySelector("main h1");
+    if (title instanceof HTMLElement) {
+      title.tabIndex = -1;
+      title.focus({preventScroll:true});
+    }
+  }, [screen]);
 
   const activeLesson = screen.name === "lesson" ? findLesson(screen.id) : null;
   const pct =
@@ -28,13 +41,13 @@ export function App() {
   const label = screen.name === "lesson" ? "this module" : "track";
 
   return (
-    <div className="relative z-10 flex h-dvh flex-col overflow-hidden">
-      <Header pct={pct} label={label} showBack={screen.name !== "path"} onTrack={() => setScreen({ name: "path" })} />
+    <div className="studio">
+      <Header lesson={activeLesson} pct={pct} label={label} showBack={screen.name !== "path"} onTrack={() => setScreen({ name: "path" })} />
       {screen.name === "path" ? (
         <PathScreen completed={completed} onOpen={(lesson) => setScreen({ name: "lesson", id: lesson.id })} />
       ) : null}
       {screen.name === "lesson" ? (
-        <LessonScreen
+        <LessonScreen key={screen.id}
           lessonId={screen.id}
           onContinue={(lesson) => {
             completeLesson(lesson.id, lesson.xp);

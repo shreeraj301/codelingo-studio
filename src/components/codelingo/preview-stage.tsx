@@ -1,138 +1,57 @@
-import type { CSSProperties } from "react";
-import { cn } from "@/lib/cn";
-import type { StyleMap } from "@/lib/classes";
-import { branchLabel } from "@/lib/decide";
-import type { Lesson, Scene } from "@/lib/lessons";
+import {useState} from "react";
+import { Columns2, MountainSnow, Users } from "lucide-react";
+import {branchLabel} from "@/lib/decide";
+import {interpret, familyOf} from "@/lib/classes";
+import type {Lesson} from "@/lib/lessons";
 
-const FIXED_BUTTON: CSSProperties = {
-  margin: 0,
-  border: "none",
-  backgroundColor: "var(--color-blurple)",
-  color: "var(--color-ink)",
-  borderRadius: "12px",
-  padding: "0.7rem 1rem",
-  fontWeight: 700,
-  fontFamily: "inherit",
-  lineHeight: 1.1,
-};
+function Landscape(){
+ return <svg className="land" viewBox="0 0 600 380" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+   <linearGradient id="air" x2="0" y2="1"><stop stopColor="#bcdffb"/><stop offset=".6" stopColor="#fff2d6"/></linearGradient>
+   <linearGradient id="lake" x2="0" y2="1"><stop stopColor="#a5d9e8"/><stop offset="1" stopColor="#347bb1"/></linearGradient>
+   <path id="fir" d="M0 0l-4 14 2-1-5 11 3-1-6 13 4-1-7 15h26L6 35l4 1-6-13 3 1-5-11 2 1z"/>
+  </defs>
+  <path fill="url(#air)" d="M0 0h600v380H0z"/>
 
-function targetStyle(style: StyleMap): CSSProperties {
-  return {
-    margin: 0,
-    border: "none",
-    fontFamily: "inherit",
-    lineHeight: 1.15,
-    backgroundColor: "transparent",
-    color: "inherit",
-    ...(style as CSSProperties),
-  };
+  <path fill="#fff" opacity=".72" d="M0 94l82-6 21 4 28-1 31 4H0zm357 50 106-6 43 2 52-7 42 2v10zm-315 4 145-9-29 6 64 3z"/>
+  <path stroke="#315473" fill="none" strokeWidth="1.6" d="M84 94q6 0 9 5 3-5 10-5m-34-14q5 0 7 4 2-4 7-4m28 24q4 0 6 3 2-3 6-3"/>
+  <path fill="#92b9de" d="M0 181l53-32 66 49 38-18 79 40 90-15 45 18 66-47 29 12 73-66 61 47v122H0z"/>
+  <path fill="#f8f7ee" d="M397 207l40-31 29 12 73-66 56 44-47-24 15 27-27-23-41 43 9-20-37 29-29-15z"/>
+  <path fill="#497eb8" d="M0 127l50 43 25-8 72 57 32-10 107 61 56-21 38-3 35-25 19-1 56-45 11 8 55-44 44-37v196H0z"/>
+  <path fill="#deeff9" d="M0 127l50 43 25-8 72 57-65-38 11 17-28-20-17 4-19-22 10 21zm430 97 60-49 11 8 55-44 44-37-27 56 6-24-45 57 10-27-42 32-12-12z"/>
+  <path fill="#285689" d="M0 176l82 45 38 4 94 42 60 12 65-13 66-3 68-31 52-5 75-53v120H0z"/>
+  <path fill="url(#lake)" d="M0 278h600v102H0z"/>
+  {Array.from({length:47},(_,i)=><path key={i} d={"M"+(i*139%560)+" "+(280+i*31%98)+"h"+(8+i*19%61)} stroke="#f8fcff" opacity=".48"/>)}
+  <path fill="#163b64" d="M0 230l137 50 118 7L0 302zm600-17-109 57-121 20 230-6z"/>
+  {[0,1].map(k=><g key={k} transform={k?"translate(600 15) scale(-1 1)":""}>
+    {Array.from({length:62},(_,i)=>{const x=i*3;const h=(1-i/65)*(0.4+(i*17%29)/18);return <use key={i} href="#fir" transform={"translate("+x+" "+(261+0.25*x-50*h)+") scale("+h+")"} fill="#153658"/>})}
+    <path fill="#153658" d="M0 243l96 31 99 33 59 5L0 333z"/>
+    <path fill="#0c2641" d="M0 307l74 17 44 29 68 12 47 15H0z"/>
+    {[0,14,38,56,82,108,126,149].map((x,i)=><use key={x} href="#fir" fill="#0c2641" transform={"translate("+x+" "+(182+i*23+(i%2)*38)+") scale("+(3.4-i*.37)+")"}/>)}
+   </g>)}
+ </svg>
 }
 
-type PreviewStageProps = {
-  lesson: Lesson;
-  value: string;
-  style: StyleMap;
-};
-
-export function PreviewStage({ lesson, value, style }: PreviewStageProps) {
-  const paint = targetStyle(style);
-  return (
-    <section className="flex h-full min-h-0 flex-col rounded-xl bg-indigo p-3 sm:p-5">
-      <div className="mb-2 flex items-center justify-between gap-3 sm:mb-3">
-        <h2 className="font-display text-kicker uppercase text-ink-soft">Live app preview</h2>
-        <span className="inline-flex items-center gap-2 font-display text-kicker uppercase text-link">
-          <span className="size-2 rounded-full bg-link" aria-hidden="true" />
-          Live
-        </span>
-      </div>
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-pitch shadow-glow">
-        <div className="flex items-center gap-2 border-b border-hairline px-3 py-1.5 sm:px-4 sm:py-2">
-          <span className="size-2 rounded-full bg-magenta" />
-          <span className="size-2 rounded-full bg-blurple" />
-          <span className="size-2 rounded-full bg-link" />
-          <span className="ml-1 font-mono text-xs text-ink-faint">northwind.app</span>
-        </div>
-        <div className="flex flex-1 items-center justify-center overflow-auto p-3 sm:p-6">
-          {lesson.scene === "cta" ? (
-            <Cta style={paint} />
-          ) : lesson.scene === "decide" && lesson.decide ? (
-            <Decide value={value} spec={lesson.decide} />
-          ) : (
-            <Card style={paint} scene={lesson.scene} />
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Cta({ style }: { style: CSSProperties }) {
-  return (
-    <div className="w-full max-w-xs">
-      <p className="font-display text-kicker uppercase text-link">Northwind</p>
-      <h3 className="mt-1 font-display text-xl font-bold uppercase leading-none sm:mt-2 sm:text-3xl">Ship the quarter.</h3>
-      <p className="mt-2 hidden text-sm leading-relaxed text-pretty text-ink-soft sm:block">
-        Two days on the real roadmap. No slides about synergy.
-      </p>
-      <button type="button" className="live-target mt-3 inline-flex items-center sm:mt-5" style={style}>
-        Book a demo
-      </button>
-    </div>
-  );
-}
-
-function Decide({
-  value,
-  spec,
-}: {
-  value: string;
-  spec: NonNullable<Lesson["decide"]>;
-}) {
-  const cards = spec.seats.map((seats) => ({ seats, ...branchLabel({ ...spec, value, seats }) }));
-  const lost = cards.some((card) => !card.understood);
-  return (
-    <div className="flex w-full max-w-xs flex-col gap-2">
-      {cards.map((card) => (
-        <div key={card.seats} className="rounded-lg bg-indigo px-3 py-2.5">
-          <p className="font-display text-kicker uppercase text-link">Pricing clinic</p>
-          <p className="mt-1 font-display text-xl font-bold uppercase leading-none tabular-nums">{card.seats} seats left</p>
-          {card.tone === "warn" ? (
-            <p className="mt-2 inline-flex rounded-lg bg-magenta px-2 py-1 font-display text-kicker uppercase text-ink">{card.label}</p>
-          ) : card.tone === "calm" ? (
-            <p className="mt-2 inline-flex rounded-lg bg-pitch px-2 py-1 font-display text-kicker uppercase text-link">{card.label}</p>
-          ) : (
-            <p className="mt-2 text-sm text-ink-faint">No flag. The question came out no.</p>
-          )}
-        </div>
-      ))}
-      {lost ? <p className="text-sm text-magenta">That is not a yes-or-no this lesson understands.</p> : null}
-    </div>
-  );
-}
-function Card({ style, scene }: { style: CSSProperties; scene: Scene }) {
-  const tight = scene === "stack";
-  return (
-    <section
-      className={cn("live-target w-full max-w-xs", scene === "card" && "flex flex-col items-start gap-3")}
-      style={style}
-    >
-      <p className="font-display text-kicker uppercase" style={{ margin: 0, color: "inherit", lineHeight: tight ? 1 : 1.3 }}>
-        Workshop
-      </p>
-      <h3
-        className="font-display text-2xl font-bold uppercase"
-        style={{ margin: 0, color: "inherit", lineHeight: tight ? 1 : 1.05 }}
-      >
-        Pricing clinic
-      </h3>
-      <p className="text-sm" style={{ margin: 0, color: "inherit", lineHeight: tight ? 1 : 1.4 }}>
-        Thu · 12 seats
-      </p>
-      {scene === "card" ? (
-        <button type="button" style={FIXED_BUTTON}>
-          Save a seat
-        </button>
-      ) : null}
-    </section>
-  );
+export function PreviewStage({lesson,value,focus}:{lesson:Lesson;value:string;focus:string}){
+ const [comparison,compare]=useState<string|null>(null);
+ const original=comparison===value;
+ const current=original?lesson.initial:value;
+ const style=interpret(current).style;
+ const family=familyOf(focus);
+ const spec=lesson.decide;
+ return <section className="preview panel" aria-label="Live preview">
+  <div className="bar"><span><i className="live"/>{original?"Original":"Live preview"}</span>
+  <button aria-pressed={original} onClick={()=>compare(original?null:value)}><Columns2 size={16}/>{original?"Show edits":"Compare"}</button></div>
+  <div className={"scene "+lesson.scene} data-family={family}>
+    <Landscape/><i className="sun" aria-hidden="true"/>
+    {lesson.scene==="cta"?<div className="poster">
+     <small><MountainSnow size={20}/> Northwind</small>
+     <h2>Into the Alps</h2>
+     <div className="sample" style={style}>Book a trip</div>
+    </div>:spec?<div className="events">{spec.seats.map(seats=>{
+      const result=branchLabel({...spec,value:current,seats});
+      return <div key={seats} className="ticket"><small><Users size={15}/>{seats} seats left</small><strong>Alpine workshop</strong><span className={result.tone}>{result.understood?result.label||"No label":"Check condition"}</span></div>
+    })}</div>:<div className="sample workshop" style={style}><small>Workshop</small><strong>Alpine workshop</strong><span>Thu · 12 seats</span>{lesson.scene==="card"&&<b>Save a seat</b>}</div>}
+  </div>
+ </section>
 }

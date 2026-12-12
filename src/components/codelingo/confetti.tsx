@@ -1,10 +1,4 @@
-const COLORS = [
-  "var(--color-blurple)",
-  "var(--color-green)",
-  "var(--color-magenta)",
-  "var(--color-ink)",
-  "var(--color-link)",
-];
+const COLORS = ["#3460ff","#e99358","#248674","#97c6fb"];
 
 function pieces() {
   return Array.from({ length: 42 }, (_, index) => {
@@ -28,11 +22,10 @@ const PIECES = pieces();
 
 export function Confetti() {
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
+    <div className="confetti" aria-hidden="true">
       {PIECES.map((piece) => (
         <span
           key={piece.id}
-          className="absolute top-0"
           style={{
             left: `${piece.left}%`,
             width: piece.width,
