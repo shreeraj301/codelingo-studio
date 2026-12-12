@@ -138,52 +138,52 @@ export function tokenize(input: string): string[] {
 }
 
 function paint(style: StyleMap, token: string): boolean {
-  if (token in BG) {
+  if (Object.hasOwn(BG, token)) {
     style.backgroundColor = BG[token];
     return true;
   }
-  if (token in TEXT) {
+  if (Object.hasOwn(TEXT, token)) {
     style.color = TEXT[token];
     return true;
   }
-  if (token in PX) {
+  if (Object.hasOwn(PX, token)) {
     style.paddingLeft = PX[token];
     style.paddingRight = PX[token];
     return true;
   }
-  if (token in PY) {
+  if (Object.hasOwn(PY, token)) {
     style.paddingTop = PY[token];
     style.paddingBottom = PY[token];
     return true;
   }
-  if (token in P) {
+  if (Object.hasOwn(P, token)) {
     style.paddingTop = P[token];
     style.paddingRight = P[token];
     style.paddingBottom = P[token];
     style.paddingLeft = P[token];
     return true;
   }
-  if (token in ROUNDED) {
+  if (Object.hasOwn(ROUNDED, token)) {
     style.borderRadius = ROUNDED[token];
     return true;
   }
-  if (token in WEIGHT) {
+  if (Object.hasOwn(WEIGHT, token)) {
     style.fontWeight = WEIGHT[token];
     return true;
   }
-  if (token in SIZE) {
+  if (Object.hasOwn(SIZE, token)) {
     style.fontSize = SIZE[token];
     return true;
   }
-  if (token in SHADOW) {
+  if (Object.hasOwn(SHADOW, token)) {
     style.boxShadow = SHADOW[token];
     return true;
   }
-  if (token in GAP) {
+  if (Object.hasOwn(GAP, token)) {
     style.gap = GAP[token];
     return true;
   }
-  if (token in TRACKING) {
+  if (Object.hasOwn(TRACKING, token)) {
     style.letterSpacing = TRACKING[token];
     return true;
   }
@@ -305,3 +305,4 @@ export function ensureToken(current: string, token: string): string {
   if (tokens.includes(token)) return tokens.join(" ");
   return toggleToken(current, token);
 }
+export const supportedClasses = Array.from(FAMILY.keys());

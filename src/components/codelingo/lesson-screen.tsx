@@ -1,141 +1,89 @@
-import { useEffect, useState } from "react";
-import { Check, HeartCrack, Lightbulb, ArrowRight, CornerDownLeft, CircleAlert, ChevronDown } from "lucide-react";
-import { CodeEditor } from "@/components/codelingo/code-editor";
-import { Confetti } from "@/components/codelingo/confetti";
-import { PreviewStage } from "@/components/codelingo/preview-stage";
-import { RichText } from "@/components/codelingo/rich-text";
-import { ensureToken, toggleToken } from "@/lib/classes";
-import { findLesson, gradeLesson, lineKey, moduleOf, nextLesson, type Lesson } from "@/lib/lessons";
-import { useProgress } from "@/lib/progress";
-import { playChime, playMiss } from "@/lib/sfx";
+import {useState,useEffect,useRef,type CSSProperties} from "react";
+import {ArrowLeft,ArrowRight,Check,CornerDownLeft,Lightbulb,GripVertical,CircleAlert,ChevronDown} from "lucide-react";
+import {familyOf,tokenize,interpret} from "@/lib/classes";
+import {gradeLesson,type Lesson} from "@/lib/lessons";
+import {playChime,playMiss} from "@/lib/sfx";
+import {CodeEditor} from "./code-editor";
+import {PreviewStage} from "./preview-stage";
+import {RichText} from "./rich-text";
+import {solution,replaceClass,saved,save,type Mode,describe} from "./studio-data";
 
-
-type Status = "idle" | "bad" | "ok";
-
-type LessonScreenProps = {
-  lessonId: string;
-  onContinue: (lesson: Lesson) => void;
-};
-
-export function LessonScreen({ lessonId, onContinue }: LessonScreenProps) {
-  const lesson = findLesson(lessonId);
-  const module = moduleOf(lesson.id);
-  const place = module.lessons.findIndex((item) => item.id === lesson.id) + 1;
-  const [value, setValue] = useState(lesson.initial);
-  const [status, setStatus] = useState<Status>("idle");
-  const [attempts, setAttempts] = useState(0);
-  const [note, setNote] = useState("");
-  const [lastWrong, setLastWrong] = useState<string | null>(null);
-  const [shake, setShake] = useState(0);
-  const [burst, setBurst] = useState(false);
-  const hearts = useProgress((state) => state.hearts);
-  const loseHeart = useProgress((state) => state.loseHeart);
-  const refillHearts = useProgress((state) => state.refillHearts);
-
-  const [hint,setHint] = useState(false);
-  const [focus,setFocus] = useState("");
-  const earned = useProgress(s=>s.completed.includes(lesson.id));
-
-  useEffect(() => {
-    if (!burst) return;
-    const timer = window.setTimeout(() => setBurst(false), 1600);
-    return () => window.clearTimeout(timer);
-  }, [burst]);
-
-  function edit(next: string) {
-    setValue(next);
-    if (status !== "idle") {
-      setStatus("idle");
-      setNote("");
-    }
+type Props={lesson:Lesson;index:number;total:number;mode:Mode;previous:()=>void;advance:()=>void;finish:()=>void};
+export function LessonScreen({lesson,index,total,mode,previous,advance,finish}:Props){
+ const play=mode==="Playground",practice=mode==="Practice",debug=mode==="Debug";
+ const key=mode+"."+lesson.id,logic=!!lesson.decide;
+ const [stack,setStack]=useState<string[]>(()=>[saved(key,lesson.initial)]),[at,seek]=useState(0);
+ const line=stack[at],target=solution(lesson);
+ const [active,select]=useState(""),[over,hover]=useState(""),[compare,toggle]=useState(practice);
+ const [hint,reveal]=useState(false),[result,report]=useState(""),[split,resize]=useState(()=>saved("split",48));
+ const current=over||active,ok=result==="ok";
+ const frame=useRef<HTMLDivElement>(null),heading=useRef<HTMLHeadingElement>(null);
+ useEffect(()=>{heading.current?.focus({preventScroll:true})},[]);
+ function update(s:string){
+   save(key,s);report("");toggle(false);select("");hover("")
+ }
+ function edit(next:string){
+   if(next===line)return;
+   const list=[...stack.slice(0,at+1),next].slice(-120);
+   setStack(list);seek(list.length-1);update(next);
+ }
+ function pick(t:string){
+   const next=logic?t:replaceClass(line,t);
+   edit(next);toggle(false);select(t);
+ }
+ function step(n:number){if(stack[n]!=null){seek(n);update(stack[n])}}
+ function check(){
+   if(ok){advance();return}
+   if(play)return;
+   toggle(false);
+   const grade=gradeLesson(lesson,line);
+   const unknown=logic?[]:interpret(line).unknown;
+   const mismatch=grade.missing[0],overridden=grade.overridden[0];
+   const goal=interpret(target).style;
+   const exact=!practice||JSON.stringify(Object.entries(goal).sort())===JSON.stringify(Object.entries(grade.style).sort());
+   if(exact&&grade.ok&&!unknown.length&&(!debug||logic||new Set(tokenize(line).map(familyOf)).size===tokenize(line).length)){
+     report("ok");finish();playChime();reveal(false);select("");return;
+   }
+   playMiss();
+   if(logic)report(lesson.hint);
+   else if(unknown.length)report("Unknown class: "+unknown[0]+". Check the spelling or choose an option.");
+   else if(overridden)report(overridden.by+" overrides "+overridden.token+". Remove the conflicting class.");
+   else if(mismatch){const {name,v}=describe(mismatch);report("Check "+name.toLowerCase()+". Aim for "+v+".")}
+   else if(practice&&!exact)report("Check for an extra or missing style. Compare every class with the target.");
+   else report("Remove the extra class that sets the same property.")
+ }
+ useEffect(()=>{
+  function keydown(e:KeyboardEvent){
+   if(document.querySelector("dialog[open],:popover-open"))return;
+   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="z"){e.preventDefault();step(at+(e.shiftKey?1:-1))}
+   if(e.key==="Enter"&&!e.defaultPrevented&&!play&&!e.isComposing&&!((e.target as HTMLElement).closest("button,input,textarea,[role=separator]"))){e.preventDefault();check()}
   }
-
-  function insert(chunk: string) {
-    if (lesson.editor === "line") {
-      edit(chunk.trim());
-      return;
-    }
-    const next = chunk
-      .split(/\s+/)
-      .filter(Boolean)
-      .reduce((acc, token) => ensureToken(acc, token), value);
-    edit(next);
-  }
-
-  function check() {
-    if (hearts <= 0) return;
-    setHint(false);
-    const grade = gradeLesson(lesson, value);
-    if (grade.ok) {
-      setHint(false);
-      setStatus("ok");
-      setNote(lesson.success);
-      playChime();
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!reduce && !earned && place === module.lessons.length) setBurst(true);
-      return;
-    }
-    const signature = lineKey(lesson, value);
-    if (signature === lastWrong) {
-      setStatus("bad");
-      setNote("Change the line first. The same answer will not spend another heart.");
-      return;
-    }
-    setLastWrong(signature);
-    const left = loseHeart();
-    const nextAttempts = attempts + 1;
-    setAttempts(nextAttempts);
-    setStatus("bad");
-    setShake((tick) => tick + 1);
-    playMiss();
-    setNote(failureCopy(lesson, nextAttempts, grade, left));
-  }
-
-  function submit() {
-    if (status === "ok") onContinue(lesson);
-    else check();
-  }
-
-
-  const out = hearts <= 0 && status !== "ok";
-  const success = status === "ok";
-  const action = out ? "Refill hearts" : success ? (nextLesson(lessonId) ? "Continue" : "Finish course") : "Check answer";
-  return <main className="wrap lesson">
-    {burst && <Confetti/>}
-    <div className="intro">
-      <div className="eyebrow">Module {module.index} <span>/</span> {module.title}</div>
-      <div className="headline">
-        <h1>{lesson.title}</h1>
-        <button className="hint" aria-expanded={hint} onClick={()=>setHint(!hint)}><Lightbulb size={17}/> Hint <ChevronDown size={15}/></button>
-      </div>
-      <p className="task"><RichText text={lesson.instruction} onCode={insert}/></p>
-      {hint && <aside className="explain"><RichText text={lesson.body}/> <RichText text={attempts>=2?lesson.reveal:lesson.hint} onCode={insert}/></aside>}
-    </div>
-    <div className="workspace">
-      <CodeEditor lesson={lesson} value={value} onChange={edit} onToggle={t=>lesson.editor==="line"?edit(t):edit(toggleToken(value,t))} onSubmit={submit} onFocusToken={setFocus}/>
-      <PreviewStage lesson={lesson} value={value} focus={focus}/>
-    </div>
-    <div className={"dock "+status}>
-      <div role="status" className="feedback">
-        {status==="idle"?<><CornerDownLeft size={16}/><span>Press <kbd>Enter</kbd> to check your answer</span></>:
-          <div key={shake} className="message">{success?<Check size={20}/>:<CircleAlert size={20}/>}<span><b>{success?(earned?"Correct! ":"Correct! +"+lesson.xp+" XP "):"Try again. "}</b><RichText text={note}/></span></div>}
-      </div>
-      <button className="primary" onClick={out?()=>{refillHearts();setStatus("idle");setLastWrong(null)}:submit}>{action}{out?<HeartCrack/>:success?<ArrowRight/>:<Check/>}</button>
-    </div>
-  </main>
-}
-
-function failureCopy(
-  lesson: Lesson,
-  attempts: number,
-  grade: ReturnType<typeof gradeLesson>,
-  heartsLeft: number,
-): string {
-  const heart = heartsLeft === 0 ? " Hearts are out." : "";
-  if (grade.overridden[0]) {
-    const { token, by } = grade.overridden[0];
-    return `\`${by}\` is painting over \`${token}\`. Leave one class for that job.${heart}`;
-  }
-  if (attempts >= 2) return `${lesson.reveal}${heart}`;
-  return `${lesson.hint}${heart}`;
+  window.addEventListener("keydown",keydown);return()=>window.removeEventListener("keydown",keydown)
+ });
+ function scale(x:number){const n=Math.max(35,Math.min(65,Math.round(x)));resize(n);save("split",n)}
+ return <main className="workspace">
+ <div className="brief">
+ <div className="eyebrow"><span>{mode==="Learn"?"Lesson":play?"Component":"Exercise"} {String(index+1).padStart(2,"0")}</span><i/> {logic?"JavaScript":"Tailwind CSS"}</div>
+ <div className="headline"><h1 ref={heading} tabIndex={-1}>{lesson.title}</h1>
+ {!play&&<button className="hint" onClick={()=>reveal(!hint)} aria-expanded={hint}><Lightbulb/>Hint<ChevronDown/></button>}</div>
+ <p className="task"><RichText text={lesson.instruction} onCode={pick}/></p>
+ {hint&&<div className="explanation"><RichText text={lesson.hint}/><div>Try {lesson.required.map(t=><button className="inlineCode" key={t} onClick={()=>pick(t)}>{t}</button>)}</div></div>}
+ </div>
+ <div ref={frame} className="frame" style={{"--split":split+"%"} as CSSProperties}>
+ <CodeEditor {...{lesson,line,play,edit,pick,check,select,hover}} active={active} shown={current} reset={()=>{edit(lesson.initial);update(lesson.initial)}} undo={at>0?()=>step(at-1):undefined} redo={at<stack.length-1?()=>step(at+1):undefined}/>
+ <div className="divider" role="separator" aria-label="Editor width" aria-valuemin={35} aria-valuemax={65} aria-valuenow={split} aria-orientation="vertical" tabIndex={0}
+ onDoubleClick={()=>scale(48)} onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)}
+ onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){const r=frame.current!.getBoundingClientRect();scale(100*(e.clientX-r.left)/r.width)}}}
+ onKeyDown={e=>{if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();scale(split+(e.key==="ArrowLeft"?-2:2))}}}><GripVertical/></div>
+ <PreviewStage lesson={lesson} line={line} active={current} select={select} practice={practice||debug} other={practice||debug?target:lesson.initial} compare={compare} toggle={()=>toggle(!compare)}/>
+ </div>
+ <footer className={ok?"success":result?"error":""}>
+ <div className="status" role="status">
+ {ok?<><Check/>Correct. Progress saved.</>:result?<><CircleAlert/>{result}</>:play?"Saved on this device":<><span className="desktop">Select a class or edit the code directly.</span><span className="compact">Tap a class to try it.</span></>}
+ </div>
+ <div className="footerActions">
+ {index>0&&<button className="back" onClick={previous}><ArrowLeft/>Previous</button>}
+ {!play&&<button className="primary" onClick={check}>{ok?(index===total-1?"Finish":"Continue"):"Check answer"}{ok?<ArrowRight/>:<CornerDownLeft/>}</button>}
+ </div>
+ </footer></main>
 }
