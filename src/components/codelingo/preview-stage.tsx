@@ -7,10 +7,20 @@ import {labels,lessons,describe} from "./studio-data";
 import {Menu,Modal,Tool} from "./controls";
 
 function Print(){
- return <svg className="print" viewBox="0 0 360 116" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
- <rect width="360" height="116" fill="#ff7946"/>
- <circle cx="268" cy="37" r="17" fill="#ffe9c9"/>
- {Array.from({length:48},(_,i)=><path key={i} d={"M -8 "+(13+2.33*i)+" C 48 "+(121+i*1.5)+" 91 "+(-94+i*2.7)+" 186 "+(38+i*2.15)+" S 290 "+(154-i*.2)+" 370 "+(8+i*3.1)} fill="none" stroke="#381b16" strokeWidth={.9+i*.027}/>)}
+ return <svg className="print" viewBox="0 0 360 124" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <rect width="360" height="124" fill="#FF8859"/>
+ <circle cx="255" cy="39" r="23" fill="#ffedc9"/>
+ <path d="M0 76L90 36L240 124H0" fill="#ef5425"/>
+ {Array.from({length:28},(_,i)=><path key={i} d={"M"+(90-i*4)+" "+(36+i*1.78)+" l150 88"} stroke="#ae3319" strokeWidth="1"/>)}
+ <path d="M-10 118 L148 17 L206 61 L206 130 H-10" fill="#ffbd82"/>
+ <path d="M148 17 L206 61 V128 H148Z" fill="#6b281c"/>
+ {Array.from({length:25},(_,i)=><path key={i} d={"M"+(148+2.35*i)+" "+(17+1.78*i)+" V128"} stroke="#241c1a" strokeWidth="1.5"/>)}
+ {Array.from({length:23},(_,i)=><path key={i} d={"M"+(148-i*7)+" "+(17+i*4.48)+" V128"} stroke="#de5329" strokeWidth="1.1"/>)}
+ <path d="M40 128 L313 36 L370 66 V128" fill="#fa5724"/>
+ {Array.from({length:42},(_,i)=><path key={i} d={"M"+(313-i*6.5)+" "+(36+i*2.19)+" l8 5 v96"} fill="none" stroke="#9a2816" strokeWidth={1.4}/>)}
+ <path d="M313 36L370 66V130H313Z" fill="#251e20"/>
+ <path d="M153 130L364 74V130Z" fill="#341f1c"/>
+ {Array.from({length:12},(_,i)=><path key={i} d={"M153 "+(130+4*i)+" l212 -56"} stroke="#f6763a" strokeWidth="1"/>)}
  </svg>
 }
 type SceneProps={lesson:Lesson;line:string;active:string;select:(token:string)=>void};
@@ -29,7 +39,7 @@ function Scene({lesson,line,active,select}:SceneProps){
    {(prop==="px"||prop==="py"||prop==="p")&&<><i/><i/></>}
    {prop==="direction"||prop==="display"?style.flexDirection==="column"?<ArrowDown/>:<ArrowRight/>:null}
  </span>;
- const targetProps={onClick:inspect,title:"Select to cycle through properties","aria-label":"Inspect preview element",style:{...style,"--measure":badge.v.replace(" px","px")} as CSSProperties};
+ const targetProps={onClick:inspect,title:"Inspect next property","aria-label":"Inspect preview element",style:{...style,"--measure":badge.v.replace(" px","px")} as CSSProperties};
  if(spec)return <div className="tickets">{spec.seats.map((seats,i)=>{
    const result=branchLabel({...spec,value:line,seats});
    return <button className="ticket" key={seats} onClick={inspect}><span className="date"><small>OCT</small>{i?24:17}</span><span><b>Type workshop</b><small>{seats} seats left</small></span>
@@ -44,14 +54,14 @@ function Scene({lesson,line,active,select}:SceneProps){
  if(n===3)return <div className="artifact priceExample"><small>PRO PLAN</small><b>$24 <small>/ month</small></b><p><Check/>Unlimited projects</p><p><Check/>Shared libraries</p>{action}</div>;
  return <div className={"artifact invitation example"+n}>
    <Print/>
-   <div className="invitationText"><b>{n===4?"Design together.":"Your workspace is ready"}</b>
-   <p>{n===4?"Start your first project in Forma.":"You’ve joined Forma as an editor."}</p>{action}</div>
+   <div className="invitationText"><b>{n===4?"Design together.":"Welcome to Forma"}</b>
+   <p>{n===4?"Start your first project in Forma.":"You have editor access."}</p>{action}</div>
  </div>
 }
 
 type Props=SceneProps&{other:string;compare:boolean;toggle:()=>void;practice:boolean};
 export function PreviewStage({lesson,line,active,select,other,compare,toggle,practice}:Props){
- const [width,size]=useState(0),[full,expand]=useState(false);
+ const [mini,fold]=useState(false);const [width,size]=useState(0),[full,expand]=useState(false);
  const devices=["Fit","Tablet","Mobile"],icons=[Monitor,Tablet,Smartphone];
  const Device=icons[width];
  const view=<div className={"canvas "+(lesson.scene==="card"||lesson.scene==="stack"?"onSlate":"")}>
@@ -59,16 +69,16 @@ export function PreviewStage({lesson,line,active,select,other,compare,toggle,pra
  <Scene lesson={lesson} line={compare?other:line} active={compare?"":active} select={compare?toggle:select}/>
  </div></div>;
  const controls=<>
-  <div className="switcher"><button aria-pressed={!compare} onClick={()=>compare&&toggle()}>{practice?"Yours":"Live"}</button>
+  <div className="switcher" onClick={()=>fold(false)}><button aria-pressed={!compare} onClick={()=>compare&&toggle()}>{practice?"Yours":"Live"}</button>
   <button aria-pressed={compare} onClick={()=>!compare&&toggle()}>{practice?"Target":"Before"}</button></div>
   <Menu label="Preview size" align="right" items={devices.map((d,i)=>{const Icon=icons[i];return {label:d,extra:["","768 px","360 px"][i],icon:<Icon/>,selected:i===width,run:()=>{size(i);if(i===1)expand(true)}}})}><Device/></Menu>
  </>;
  const info=describe(active);
- return <section className="preview pane">
- <div className="bar"><strong><span className="liveDot"/>Preview</strong><div className="actions">{controls}<Tool title="Expand preview" click={()=>expand(true)}><Maximize2/></Tool></div></div>
+ return <section className={"preview pane"+(mini?" mini":"")}>
+ <div className="bar"><strong><span className="liveDot"/>Preview</strong><button className="foldPreview" aria-label={mini?"Show preview":"Hide preview"} aria-expanded={!mini} onClick={()=>fold(!mini)}><ChevronRight/></button><div className="actions">{controls}<Tool title="Expand preview" click={()=>expand(true)}><Maximize2/></Tool></div></div>
  {view}
- <div className="inspectLine" aria-live="polite"><SquareMousePointer/>
- {compare?"Viewing the reference":active?<><span>{info.name}</span><code>{active}</code><b className="inspectorLabel">{info.v.startsWith("#")&&<i style={{background:info.v}}/>}{info.v}</b></>:"Select an element to inspect its code"}</div>
+ <div className={"inspectLine"+(!active&&!compare?" inactive":"")} aria-live="polite"><SquareMousePointer/>
+ {compare?(practice?"Target":"Original"):active&&lesson.decide?<span>{active}</span>:active?<><span>{info.name}</span><code>{active}</code><b className="inspectorLabel">{info.v.startsWith("#")&&<i style={{background:info.v}}/>}{info.v}</b></>:<><span>{lesson.decide?"Workshop":lesson.file.split(".")[0]}</span><b className="inspectorLabel">{lesson.decide?"JavaScript":"Tailwind CSS"}</b></>}</div>
  {full&&<Modal title="Preview" close={()=>expand(false)} kind="full"><div className="actions">{controls}</div>{view}</Modal>}
  </section>
 }

@@ -5,7 +5,7 @@ export const modes = ["Learn","Practice","Debug","Playground"] as const;
 export type Mode = typeof modes[number];
 export const chapters = ["Buttons", "Cards & layout", "Conditional logic"];
 const copy = [
- ["Button colors","Set the button background to `bg-blue-600` and the label to `text-white`.","Background utilities start with bg-. Text color and font size both use text-, but they control different properties."],
+ ["Button colors","Use a blue background and white text.","Background utilities start with bg-. Text color and font size both use text-, but they control different properties."],
  ["Padding","Give the button 24 px on both sides and 12 px above and below the label.","In this scale, each unit is 4 px. Use px for the horizontal axis and py for the vertical axis."],
  ["Corner radius","Round the button corners to 8 px with `rounded-lg`.","Radius controls the curve at each corner. Compare the large radius with a pill shape."],
  ["Type scale","Make the label 18 px and bold with `text-lg` and `font-bold`.","A font size changes the height of the letters. A weight changes the thickness of each stroke."],
@@ -20,7 +20,7 @@ const copy = [
 export const lessons=allLessons().map((l,i)=>({...l,title:copy[i][0],instruction:copy[i][1],hint:copy[i][2]}));
 export const labels=["Open workspace","New project","Add to library","Upgrade plan","Get started"];
 export const extras:Record<Exclude<Mode,"Learn">,Lesson[]>={
- Practice:[1,2,4,7].map((i,j)=>({...lessons[i],title:["Match the spacing","Match the shape","Rebuild the button","Match the layout"][j],instruction:"Switch between Target and Yours. Match the highlighted component using the available properties."})),
+ Practice:[1,2,4,7].map((i,j)=>({...lessons[i],title:["Match the spacing","Match the shape","Rebuild the button","Match the layout"][j],instruction:"Match the target using the available classes."})),
  Debug:[{...lessons[0],title:"A conflicting style",initial:"px-6 py-3 rounded-lg bg-blue-600 text-white bg-rose-500",instruction:"The button should be blue with white text. Find the class overriding its fill and remove it."},
  {...lessons[7],title:"A broken stack",initial:"bg-white text-slate-900 rounded-2xl p-6 flex flex-row gap-0",instruction:"The settings are crowded into one row. Stack them with a 16 px gap."},
  {...lessons[10],title:"A false warning",instruction:"All workshops say “Almost full”. Fix the condition so it only appears below three seats."}],

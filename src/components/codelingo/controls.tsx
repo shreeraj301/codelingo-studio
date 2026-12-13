@@ -51,12 +51,12 @@ export function Palette({items,close}:{items:Item[];close:()=>void}){
  function choose(item?:Item){if(item){close();item.run()}}
  const input=useRef<HTMLInputElement>(null);
  useEffect(()=>{input.current?.focus()},[]);
- return <Modal title="Quick search" close={close}>
- <div className="searchbox"><Search/><input aria-label="Search lessons and commands" placeholder="Search lessons and commands" ref={input} value={q} onChange={e=>{search(e.target.value);move(0)}} onKeyDown={e=>{
+ return <Modal kind="palette" title="Quick search" close={close}>
+ <div className="searchbox"><Search/><input aria-label="Search lessons and commands" placeholder="Search lessons, classes, commands" role="combobox" aria-controls="matches" aria-expanded="true" aria-activedescendant={shown[idx]?"command-"+idx:undefined} ref={input} value={q} onChange={e=>{search(e.target.value);move(0);document.getElementById("matches")?.scrollTo(0,0)}} onKeyDown={e=>{
  if(e.key==="Enter")choose(shown[idx]);
  if(e.key.startsWith("Arrow")&&shown.length&&["Down","Up"].includes(e.key.slice(5))){
  e.preventDefault();const n=(idx+(e.key==="ArrowDown"?1:-1)+shown.length)%shown.length;move(n);
  document.getElementById("command-"+n)?.scrollIntoView({block:"nearest"})}
  }}/></div>
- <div className="results">{shown.map((item,i)=><button key={item.label} id={"command-"+i} className={i===idx?"picked":""} onClick={()=>choose(item)}>{item.icon}{item.label}<small>{item.extra}</small></button>)}{!shown.length&&<p>No matches. Try “padding” or “theme”.</p>}</div></Modal>
+ <div className="results" role="listbox" id="matches">{shown.map((item,i)=><button key={item.label+i} tabIndex={-1} role="option" aria-selected={i===idx} id={"command-"+i} className={i===idx?"picked":""} onClick={()=>choose(item)}>{item.icon}{item.label}<small>{item.extra}</small></button>)}{!shown.length&&<p>No matches. Try “padding” or “theme”.</p>}</div><div className="keys"><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>Enter</kbd> Open <kbd>Esc</kbd> Close</div></Modal>
 }
