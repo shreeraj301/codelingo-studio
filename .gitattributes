@@ -1,1 +1,4 @@
-release/codelingo-studio-4.0.html -text -diff
+* text=auto
+*.sh text eol=lf
+*.ttf binary
+*.jpg binary

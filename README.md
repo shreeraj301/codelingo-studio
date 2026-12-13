@@ -1,21 +1,25 @@
-# CodeLingo Studio
+# CodeLingo Studio 4.0.2
 
-CodeLingo Studio 4.0 is a visual frontend course: 60 guided lessons, 30 practice
-challenges, 20 debugging exercises, 16 playground templates, three projects
-and three assessments. No accounts; progress stays in the current browser.
+The desktop and mobile app share one React entry point in src/main.tsx. The 132 activities live in src/curriculum. Each has a permanent ID. Keep IDs stable when revising lessons.
 
-## Production build
+## Run locally
 
-```sh
-npm run build
-python3 -m http.server 8080 --directory dist
-```
+Use Node 22.18 or later and npm. Run `npm ci`, then `npm run dev` and open http://localhost:8080.
 
-Vercel serves the static build from `dist/`. The tracked HTML under `release/`
-is the reviewed standalone 4.0 export, not an editable source checkout. The
-build verifies its checksum and serves it byte-for-byte at the existing site
-origin. Keeping that origin lets the app migrate recognized 3.0 lesson
-completions from browser storage; opening the downloaded HTML is separate.
+- `npm run lint` checks source files.
+- `npm run typecheck` checks TypeScript. The app shell, workspace and portions of the engine still use JavaScript and JSX.
+- `npm test` checks IDs, grading, migration and backup merging.
+- `npm run build` checks types and produces dist for Vercel.
+- `npm run preview` serves dist.
+- `npm run export` builds dist and inlines the bundle, typefaces and icon in a standalone HTML file.
+- `npx playwright install chromium` installs the browser for `npm run test:browser`. Set CHROME_CHANNEL to chrome to use an existing Chrome installation.
 
-The 3.0 React source remains in the repository. To run it locally, install its
-dependencies and use `npm run dev` (port 8080).
+## Storage and release
+
+Progress stays in localStorage under codelingo.studio.4. A one-time migration reads recognised completions from codelingo-progress and codelingo-v3-progress. Restoring a backup keeps current drafts and adds missing ones. An active review uses a separate draft. Changing activities exits that review.
+
+Keep the deployment origin stable. A downloaded HTML file and a preview deployment have separate storage. Export progress from Preferences before switching origins.
+
+The production build and offline export use the same source. Do not commit dist or the generated HTML. The deployment test serves local build files with headers from vercel.json and checks CSS loading, migration and import. Run a hosted smoke test before promoting a release.
+
+The logic runner handles seat comparisons only. It does not evaluate arbitrary JavaScript.
