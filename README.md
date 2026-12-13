@@ -1,12 +1,21 @@
-# CodeLingo
+# CodeLingo Studio
 
-A short course that teaches Tailwind by styling things a person already understands: a button, a card, and a decision about how many seats are left.
+CodeLingo Studio 4.0 is a visual frontend course: 60 guided lessons, 30 practice
+challenges, 20 debugging exercises, 16 playground templates, three projects
+and three assessments. No accounts; progress stays in the current browser.
 
-No accounts. Progress stays in the browser. Eleven lessons, three modules.
+## Production build
 
-```bash
-npm install
-npm run dev
+```sh
+npm run build
+python3 -m http.server 8080 --directory dist
 ```
 
-The app runs at `http://127.0.0.1:8080`.
+Vercel serves the static build from `dist/`. The tracked HTML under `release/`
+is the reviewed standalone 4.0 export, not an editable source checkout. The
+build verifies its checksum and serves it byte-for-byte at the existing site
+origin. Keeping that origin lets the app migrate recognized 3.0 lesson
+completions from browser storage; opening the downloaded HTML is separate.
+
+The 3.0 React source remains in the repository. To run it locally, install its
+dependencies and use `npm run dev` (port 8080).
