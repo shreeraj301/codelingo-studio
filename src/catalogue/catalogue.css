@@ -1,0 +1,670 @@
+.catalogue-link {
+  border-radius: 7px;
+  justify-content: flex-start;
+  gap: 9px;
+  width: 100%;
+  min-height: 38px;
+  margin: 12px 0 0;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.catalogue-link span {
+  font: 500 11px var(--mono);
+  margin-left: auto;
+}
+.catalogue-link:hover {
+  background: var(--hover);
+}
+.catalogue-link[aria-current] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.folded aside .catalogue-link {
+  justify-content: center;
+  gap: 0;
+  font-size: 0;
+}
+.folded aside .catalogue-link span {
+  display: none;
+}
+.studio .cat {
+  --cat-key: #96402c;
+  --cat-prop: #215dab;
+  max-width: 1400px;
+  padding-top: clamp(20px, 3.2vh, 40px);
+}
+.dark .cat {
+  --cat-key: #ff986f;
+  --cat-prop: #85c4ff;
+}
+.cat button,
+.cat-body button {
+  white-space: nowrap;
+  border-radius: 7px;
+  gap: 7px;
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.cat button:hover,
+.cat-body button:hover {
+  background: var(--hover);
+}
+.cat button svg {
+  width: 15px;
+  height: 15px;
+}
+.cat .cat-hint,
+.cat-body button,
+.cat-bar .cat-run {
+  background: var(--raised);
+  border: 1px solid var(--edge);
+  padding: 7px 13px;
+  box-shadow: 0 1px 2px #00000008;
+}
+.cat .cat-task {
+  color: var(--sub);
+  max-width: 78ch;
+  margin: 2px 0 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cat-frame {
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  grid-template-columns: 49% 51%;
+  min-height: clamp(490px, 100dvh - 306px, 710px);
+  display: grid;
+  overflow: hidden;
+  box-shadow: 0 2px 6px #00000004;
+}
+.cat-left,
+.cat-preview,
+.cat-source {
+  flex-direction: column;
+  min-width: 0;
+  display: flex;
+}
+.cat-left {
+  border-right: 1px solid var(--line);
+}
+.cat-source {
+  flex: 1;
+}
+.cat-bar,
+.cat-summary,
+.cat-bottom,
+.cat-bar > div,
+.cat-bottom > div,
+.cat-bar strong,
+.cat-heading,
+.cat-pair,
+.cat-tabs,
+.cat-track,
+.cat-search,
+.cat-filters {
+  align-items: center;
+  display: flex;
+}
+.cat-summary,
+.cat-bar,
+.cat-bottom,
+.cat-heading,
+.cat-pair {
+  justify-content: space-between;
+}
+.cat-bar,
+.cat-summary {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  min-height: 48px;
+  padding: 0 14px 0 18px;
+  font-size: 13px;
+}
+.cat-bar strong {
+  letter-spacing: -0.02em;
+  gap: 9px;
+  font-weight: 500;
+}
+.cat-bar strong i {
+  font: 600 12px var(--mono);
+  color: var(--accent);
+}
+.cat-bar button {
+  color: var(--sub);
+  padding: 6px 8px;
+  font-size: 12px;
+}
+.cat-bar .cat-run {
+  color: var(--ink);
+  margin-left: 6px;
+  padding: 6px 11px;
+}
+.cat-dot {
+  background: var(--green);
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+}
+.cat-editor {
+  flex: 1;
+  min-height: 230px;
+  position: relative;
+}
+.cat-editor .cm-editor {
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.85 var(--mono);
+  letter-spacing: -0.025em;
+  position: absolute;
+  inset: 0;
+}
+.cat-editor .cm-scroller {
+  font: inherit;
+}
+.cat-editor .cm-content {
+  caret-color: var(--ink);
+  padding: 18px 0;
+}
+.cat-editor .cm-line {
+  padding: 0 14px 0 10px;
+}
+.cat-editor .cm-gutters {
+  color: var(--weak);
+  background: 0 0;
+  border: 0;
+  padding: 0 3px 0 8px;
+}
+.cat-editor .cm-activeLine {
+  background: 0 0;
+}
+.cat-editor .cm-focused .cm-activeLine {
+  background: var(--surface);
+}
+.cat-editor .cm-focused {
+  outline: 2px solid var(--hot);
+  outline-offset: -2px;
+}
+.cat-editor .cm-editor .cm-selectionBackground,
+.cat-editor .cm-focused .cm-selectionBackground {
+  background: #719af350 !important;
+}
+.cat-editor .cm-cursor {
+  border-left-color: var(--ink);
+}
+.cat-results {
+  border-top: 1px solid var(--line);
+}
+.cat-tabs {
+  border-bottom: 1px solid var(--line);
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 12px;
+}
+.cat-tabs button,
+.cat-filters button {
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 500;
+}
+.cat-tabs button[aria-pressed="true"],
+.cat-body button[aria-pressed="true"],
+.cat-mobile button[aria-pressed="true"] {
+  background: var(--hover);
+  color: var(--ink);
+}
+.cat-output {
+  height: 183px;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+  padding: 14px 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow: auto;
+}
+.cat-output pre,
+.cat-pair {
+  font: 12px/1.65 var(--mono);
+  white-space: pre-wrap;
+  margin: 0;
+}
+.cat-pair {
+  gap: 12px;
+  padding: 6px 0;
+}
+.cat-pair b {
+  color: var(--ink);
+  text-align: right;
+  min-width: 0;
+  font-weight: 500;
+}
+.cat-track {
+  gap: 6px;
+  margin-bottom: 9px;
+}
+.cat-track button {
+  font: 12px var(--mono);
+  background: var(--surface);
+  width: 32px;
+  min-height: 29px;
+  color: var(--weak);
+  border: 1px solid var(--line);
+  padding: 4px;
+}
+.cat-track button.kept {
+  color: var(--green);
+}
+.cat-track button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--accent);
+  border-color: var(--hot);
+}
+.cat-output summary {
+  cursor: pointer;
+  color: var(--ink);
+  padding: 5px 0;
+}
+.cat-stage {
+  background:
+    radial-gradient(var(--dots) 0.9px, transparent 1px) center/18px 18px,
+    var(--stage);
+  flex: 1;
+  align-items: center;
+  padding: clamp(14px, 2.1vw, 38px);
+  display: grid;
+  container-type: inline-size;
+}
+.cat-sheet {
+  background: var(--raised);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 560px;
+  margin: auto;
+  padding: clamp(14px, 5cqw, 26px);
+  box-shadow:
+    0 4px 16px #00000009,
+    0 1px 3px #00000006;
+}
+.cat-heading strong {
+  letter-spacing: -0.045em;
+  font-size: 21px;
+  font-weight: 580;
+}
+.cat-heading span {
+  font: 12px var(--mono);
+  color: var(--weak);
+}
+.cat-filters {
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 14px 0 18px;
+}
+.cat-filters button {
+  border-radius: 20px;
+  min-height: 29px;
+  padding: 5px 11px;
+}
+.cat-filters button[aria-pressed="true"],
+.cat-bottom .cat-check {
+  background: var(--ink);
+  color: var(--bg);
+}
+.cat-search,
+.cat-body input {
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.cat-search input {
+  outline: 0;
+  flex: 1;
+  min-width: 0;
+}
+.cat-search:focus-within {
+  outline: 2px solid var(--hot);
+}
+.cat-tiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 12px;
+  display: grid;
+}
+.cat-tiles button {
+  white-space: normal;
+  text-align: left;
+  color: var(--ink);
+  flex-direction: column;
+  justify-content: start;
+  align-items: stretch;
+  gap: 3px;
+  min-width: 0;
+  padding: 0;
+  display: flex;
+}
+.cat-tiles strong {
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.3;
+}
+.cat-tiles span {
+  color: var(--weak);
+  font-size: 11px;
+}
+.cat-tiles .cat-print {
+  aspect-ratio: 1.5;
+  border-radius: 6px;
+  width: 100%;
+  height: auto;
+  margin-bottom: 5px;
+  display: block;
+}
+.cat-empty {
+  color: var(--weak);
+  text-align: center;
+  padding: 34px 0;
+  font-size: 13px;
+}
+@container (width<=380px) {
+  .cat-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .cat-filters {
+    gap: 1px;
+  }
+  .cat-filters button {
+    padding: 5px 7px;
+  }
+}
+@container (width<=270px) {
+  .cat-filters button {
+    padding: 4px 5px;
+    font-size: 11px;
+  }
+}
+.cat-summary {
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+  min-height: 43px;
+  font-size: 12px;
+}
+.cat-summary button {
+  padding: 5px;
+  font-size: 12px;
+}
+.cat-bottom {
+  margin-top: 16px;
+}
+.cat-bottom > div {
+  gap: 6px;
+  margin-left: -8px;
+}
+.cat-bottom .cat-check {
+  gap: 16px;
+  min-height: 44px;
+  padding: 10px 20px;
+}
+.cat-bottom .cat-check:hover {
+  background: var(--ink);
+  opacity: 0.87;
+}
+.cat-feedback {
+  color: var(--sub);
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.cat-mobile {
+  display: none;
+}
+.cat-dialog {
+  max-width: min(94vw, 550px);
+}
+dialog.cat-react {
+  width: min(94vw, 810px);
+  max-width: 94vw;
+}
+.cat-body {
+  max-height: 72dvh;
+  padding: 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow: auto;
+}
+.cat-body :is(p, h3, pre) {
+  margin: 0 0 14px;
+}
+.cat-body pre {
+  background: var(--surface);
+  font: 13px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 8px;
+  padding: 14px;
+}
+.cat-body button {
+  margin: 4px 6px 12px 0;
+}
+.cat-body input {
+  margin: 0 0 14px;
+  display: block;
+}
+.cat-compare {
+  grid-template-columns: 1.3fr 1fr;
+  gap: 20px;
+  display: grid;
+}
+.cat-compare section {
+  min-width: 0;
+}
+@media (width<=800px) {
+  .studio .cat {
+    padding-top: 16px;
+  }
+  .cat .cat-task {
+    margin: 8px 0 14px;
+    font-size: 13px;
+  }
+  .cat-mobile {
+    background: var(--surface);
+    border-radius: 9px;
+    gap: 4px;
+    margin-bottom: 12px;
+    padding: 3px;
+    display: flex;
+  }
+  .cat-mobile button {
+    flex: 1;
+    min-height: 38px;
+  }
+  .cat-frame {
+    min-height: 0;
+    display: block;
+  }
+  .cat-left {
+    border: none;
+  }
+  .cat:not([data-mobile="Preview"]) .cat-preview,
+  .cat[data-mobile="Preview"] .cat-left,
+  .cat:not([data-mobile="Results"]) .cat-results,
+  .cat[data-mobile="Results"] .cat-source {
+    display: none;
+  }
+  .cat-results {
+    border: 0;
+  }
+  .cat-output {
+    height: 300px;
+  }
+  .cat-tabs {
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 0 5px;
+  }
+  .cat-tabs button {
+    padding: 8px;
+  }
+  .cat-editor {
+    min-height: clamp(285px, 40dvh, 470px);
+  }
+  .cat-editor .cm-editor {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  .cat-search input,
+  .cat-body input {
+    font-size: 16px;
+  }
+  .cat-bar,
+  .cat-summary {
+    padding: 0 9px 0 12px;
+  }
+  .cat-bar button {
+    min-height: 38px;
+  }
+  .cat-bottom {
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .cat-bottom .cat-check {
+    order: -1;
+    width: 100%;
+  }
+  .cat-bottom > div {
+    justify-content: space-between;
+    width: 100%;
+    margin: 0;
+  }
+  .cat-bottom button {
+    min-height: 40px;
+  }
+  .cat-compare {
+    flex-direction: column-reverse;
+    display: flex;
+  }
+  .cat-stage {
+    padding: 12px;
+  }
+  .cat-feedback {
+    margin: 6px 0;
+  }
+}
+@media (width<=380px) {
+  .cat-bar button {
+    padding: 6px;
+  }
+  .cat-bar .cat-run {
+    margin-left: 1px;
+    padding: 6px;
+  }
+  .cat-bar strong {
+    gap: 5px;
+  }
+  .cat-track {
+    gap: 4px;
+  }
+  .cat .cat-hint {
+    padding: 6px 8px;
+  }
+  .cat-summary {
+    font-size: 11px;
+  }
+}
+.cat-track button.skipped:not([aria-pressed="true"]) {
+  border-style: dashed;
+}
+.cat-tiles .traced .cat-print {
+  outline: 2px solid var(--hot);
+  outline-offset: 2px;
+}
+.cat-dot[data-error="true"] {
+  background: var(--hot);
+}
+.cat-compare select {
+  width: 100%;
+  font: inherit;
+  border: 1px solid var(--edge);
+  background: var(--raised);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 8px;
+}
+.cat-compare output {
+  color: var(--weak);
+  margin: 14px 0;
+  display: block;
+}
+.cat-compare section {
+  align-self: start;
+  position: sticky;
+  top: 0;
+}
+.cat-compare pre {
+  font-size: 12px;
+}
+.cat-compare section p {
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 10px 0;
+}
+.cat-output details[open] {
+  padding-bottom: 8px;
+}
+.cat-output details + details {
+  border-top: 1px solid var(--line);
+}
+.cat-output summary:hover {
+  color: var(--accent);
+}
+.cat-editor .cm-content {
+  font-family: var(--mono);
+}
+@media (width<=800px) {
+  .cat-compare section {
+    width: 100%;
+    position: static;
+  }
+  .cat-track button {
+    min-height: 34px;
+  }
+  .cat-filters button {
+    min-height: 36px;
+  }
+}
+.cat .cat-tiles button:hover {
+  background: 0 0;
+}
+.cat-tiles button:hover .cat-print {
+  outline: 2px solid var(--edge);
+  outline-offset: 2px;
+}
+.cat-tiles button.traced .cat-print {
+  outline-color: var(--hot);
+}
+.cat-output details[open] summary {
+  font-weight: 550;
+}
+.cat-output details[open] b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.cat-dialog .cat-body {
+  max-height: min(68dvh, 100dvh - 134px);
+}
+.cat-dialog .cat-compare pre {
+  font-size: 12px;
+  line-height: 1.6;
+}
+@media (width<=380px) {
+  .cat-pair {
+    font-size: 11px;
+  }
+}

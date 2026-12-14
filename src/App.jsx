@@ -39,6 +39,10 @@ import { list, core, get, tabs, groups } from "./curriculum";
 import { Modal, Tool, Palette } from "./components/controls";
 import { Work } from "./workspace/Workspace";
 import { options, table, cssText } from "./engine";
+import { catalogue } from "./curriculum/catalogue";
+const Catalogue = React.lazy(() =>
+  import("./catalogue/Catalogue").then((m) => ({ default: m.Catalogue })),
+);
 const icons = [BookOpen, Blocks, Bug, SquareTerminal];
 function status(r) {
   return !r
@@ -127,10 +131,12 @@ export function App() {
     window.scrollTo(0, 0);
   }
   const mode = (i) =>
-    go(
-      list.find((a) => a.id === session["tab" + i]) ||
-        list.find((a) => a.mode === i),
-    );
+    x.kind === "JavaScript"
+      ? go(catalogue[i])
+      : go(
+          list.find((a) => a.id === session["tab" + i]) ||
+            list.find((a) => a.mode === i),
+        );
   const close = () => {
     setOpen("");
     setFilter("");
@@ -188,7 +194,11 @@ export function App() {
       }
       if (open || document.querySelector("dialog[open],:popover-open")) return;
       if (e.key === "Escape") setFocus(false);
-      if (e.key === "?" && !e.target.closest("input,textarea")) setOpen("keys");
+      if (
+        e.key === "?" &&
+        !e.target.closest("input,textarea,[contenteditable]")
+      )
+        setOpen("keys");
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
         e.preventDefault();
         patch({ fold: !session.fold });
@@ -227,6 +237,14 @@ export function App() {
           );
         })}
       </div>
+      <button
+        aria-current={x.kind === "JavaScript" ? "step" : undefined}
+        className="catalogue-link"
+        onClick={() => go(catalogue[m])}
+      >
+        <FileCode2 />
+        Project catalogue <span>JS</span>
+      </button>
       <div className="sectionName">
         <button onClick={() => setOpen("browse")}>
           {["Curriculum", "Challenges", "Bug reports", "Templates"][m]}
@@ -234,50 +252,52 @@ export function App() {
         </button>
       </div>
       <div className="courseOutline">
-        {groups(m).map((g) => {
-          const a = items.filter((b) => b.group === g),
-            show = sections.includes(g);
-          return (
-            <div key={g}>
-              <button
-                className="chapter"
-                aria-expanded={show}
-                onClick={() =>
-                  setSections(show ? sections.filter((v) => v !== g) : [g])
-                }
-              >
-                {g === "Projects" ? (
-                  <Folder />
-                ) : g === "Assessments" ? (
-                  <GraduationCap />
-                ) : (
-                  <ChevronRight />
+        {groups(m)
+          .filter((g) => g !== "Project catalogue")
+          .map((g) => {
+            const a = items.filter((b) => b.group === g),
+              show = sections.includes(g);
+            return (
+              <div key={g}>
+                <button
+                  className="chapter"
+                  aria-expanded={show}
+                  onClick={() =>
+                    setSections(show ? sections.filter((v) => v !== g) : [g])
+                  }
+                >
+                  {g === "Projects" ? (
+                    <Folder />
+                  ) : g === "Assessments" ? (
+                    <GraduationCap />
+                  ) : (
+                    <ChevronRight />
+                  )}
+                  {g}
+                  <small>
+                    {m !== 3
+                      ? a.filter((b) => records[b.id]?.done).length + "/"
+                      : ""}
+                    {a.length}
+                  </small>
+                </button>
+                {show && (
+                  <div className="sub">
+                    {a.map((b) => (
+                      <button
+                        key={b.id}
+                        aria-current={b === base ? "step" : undefined}
+                        onClick={() => go(b)}
+                      >
+                        <i>{records[b.id]?.done && <Check />}</i>
+                        {b.title}
+                      </button>
+                    ))}
+                  </div>
                 )}
-                {g}
-                <small>
-                  {m !== 3
-                    ? a.filter((b) => records[b.id]?.done).length + "/"
-                    : ""}
-                  {a.length}
-                </small>
-              </button>
-              {show && (
-                <div className="sub">
-                  {a.map((b) => (
-                    <button
-                      key={b.id}
-                      aria-current={b === base ? "step" : undefined}
-                      onClick={() => go(b)}
-                    >
-                      <i>{records[b.id]?.done && <Check />}</i>
-                      {b.title}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })}
+              </div>
+            );
+          })}
       </div>
       <div className="railBottom">
         <button
@@ -448,28 +468,46 @@ export function App() {
             </div>
           </div>
         </header>
-        <Work
-          key={x.id + serial}
-          {...{ x, d: session, patch, attempt, retry, go, toast }}
-          number={groupItems.indexOf(base) + 1}
-          total={groupItems.length}
-          advance={() =>
-            retry
-              ? due.length
-                ? go(due[0], true)
-                : progress()
-              : next
-                ? go(next)
-                : progress()
-          }
-          previous={
-            items.indexOf(base) > 0
-              ? () => go(items[items.indexOf(base) - 1])
-              : null
-          }
-          end={!next}
-          library={() => setOpen("library")}
-        />
+        {x.kind === "JavaScript" ? (
+          <React.Suspense
+            fallback={
+              <div className="workspace" role="status">
+                Opening editor…
+              </div>
+            }
+          >
+            <Catalogue
+              key={x.id + serial}
+              activity={x}
+              session={session}
+              {...{ patch, go, attempt, retry, toast }}
+              library={() => setOpen("library")}
+            />
+          </React.Suspense>
+        ) : (
+          <Work
+            key={x.id + serial}
+            {...{ x, d: session, patch, attempt, retry, go, toast }}
+            number={groupItems.indexOf(base) + 1}
+            total={groupItems.length}
+            advance={() =>
+              retry
+                ? due.length
+                  ? go(due[0], true)
+                  : progress()
+                : next
+                  ? go(next)
+                  : progress()
+            }
+            previous={
+              items.indexOf(base) > 0
+                ? () => go(items[items.indexOf(base) - 1])
+                : null
+            }
+            end={!next}
+            library={() => setOpen("library")}
+          />
+        )}
       </div>
       {open === "nav" && (
         <Modal kind="drawer" title="Navigation" close={close}>
@@ -528,7 +566,7 @@ export function App() {
                           a.mode === i && !a.special && records[a.id]?.done,
                       ).length
                     }{" "}
-                    / {[60, 30, 20][i]}
+                    / {list.filter((a) => a.mode === i && !a.special).length}
                   </b>
                 </span>
               ))}

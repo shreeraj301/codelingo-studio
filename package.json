@@ -1,6 +1,6 @@
 {
   "name": "codelingo-studio",
-  "version": "4.0.2",
+  "version": "4.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,10 +11,18 @@
     "test": "node --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "test:browser": "npm run export && playwright test"
+    "test:browser": "npm run build && npm run export && playwright test"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@jitl/quickjs-singlefile-browser-release-sync": "^0.32.0",
+    "@lezer/highlight": "^1.2.5",
     "lucide-react": "1.89.0",
+    "quickjs-emscripten-core": "^0.32.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

@@ -4,6 +4,14 @@ import path from "node:path";
 const errors = [];
 test.beforeEach(async ({ page }) => {
   errors.length = 0;
+  await page.addInitScript(() => {
+    if (location.hostname === "studio.test") return;
+    if (!localStorage.getItem("codelingo.studio.4"))
+      localStorage.setItem(
+        "codelingo.studio.4",
+        JSON.stringify({ version: 4, records: {}, last: "read-action" }),
+      );
+  });
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text().slice(0, 200));
@@ -17,10 +25,15 @@ test("grade every activity in a real browser", async ({ page }) => {
     const { grade } = await import("/src/engine/index.js");
     return {
       failed: list
-        .filter((x) => !x.lab && (grade(x, x.goal) || !grade(x, x.start)))
+        .filter(
+          (x) =>
+            x.kind !== "JavaScript" &&
+            !x.lab &&
+            (grade(x, x.goal) || !grade(x, x.start)),
+        )
         .map((x) => [x.id, grade(x, x.goal)]),
       alt: grade(get("read-unit"), "font-size:24px;"),
-      count: list.filter((x) => !x.lab).length,
+      count: list.filter((x) => x.kind !== "JavaScript" && !x.lab).length,
     };
   });
   expect(result).toEqual({ failed: [], alt: "", count: 116 });
@@ -54,7 +67,7 @@ test("solve, review, reload and preserve both drafts", async ({ page }) => {
 test("offline export and layout", async ({ page, context }) => {
   await context.setOffline(true);
   await page.goto(
-    pathToFileURL(path.resolve("CodeLingo-Studio-4.0.2.html")).href,
+    pathToFileURL(path.resolve("CodeLingo-Studio-4.1.0.html")).href,
   );
   await expect(page.getByLabel("Edit code")).toBeVisible();
   for (const width of [1440, 1280, 1024, 820, 768, 430, 390, 360, 320]) {
@@ -131,7 +144,7 @@ test("production build with deployment headers, migration and backup import", as
     );
   });
   await page.goto("https://studio.test/");
-  await expect(page.locator("aside .progressTitle")).toContainText("1 of 60");
+  await expect(page.locator("aside .progressTitle")).toContainText("1 of 61");
   await expect(page.locator("h1").first()).toHaveText("Find the heading");
   await page.locator("aside [aria-label=Preferences]").click();
   const backup = {
@@ -145,7 +158,7 @@ test("production build with deployment headers, migration and backup import", as
     buffer: Buffer.from(JSON.stringify(backup)),
   });
   await expect(page.getByLabel("Edit code")).toHaveValue("<h1>Draft</h1>");
-  await expect(page.locator("aside .progressTitle")).toContainText("2 of 60");
+  await expect(page.locator("aside .progressTitle")).toContainText("2 of 61");
   await page.reload();
   await expect(page.getByLabel("Edit code")).toHaveValue("<h1>Draft</h1>");
 });

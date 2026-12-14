@@ -1,11 +1,19 @@
 import { build } from "vite";
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
-await build();
-const read = (file) => readFileSync("dist/" + file, "utf8");
+await build({
+  build: {
+    outDir: "dist-offline",
+    rolldownOptions: { output: { codeSplitting: false } },
+  },
+});
+const read = (file) => readFileSync("dist-offline/" + file, "utf8");
 const data = (file, type) =>
-  "data:" + type + ";base64," + readFileSync("dist/" + file).toString("base64");
+  "data:" +
+  type +
+  ";base64," +
+  readFileSync("dist-offline/" + file).toString("base64");
 const icon = data("favicon.svg", "image/svg+xml");
-const files = readdirSync("dist/assets");
+const files = readdirSync("dist-offline/assets");
 const asset = (ext) => {
   const matches = files.filter((f) => f.endsWith(ext));
   if (matches.length !== 1) throw Error("Expected one " + ext);
@@ -22,4 +30,4 @@ const html = read("index.html")
   .replace(/<script[^>]+><\/script>/, "")
   .replace(/<link rel="stylesheet"[^>]+>/, () => "<style>" + css + "</style>")
   .replace("</body>", () => '<script type="module">' + js + "</script></body>");
-writeFileSync("CodeLingo-Studio-4.0.2.html", html);
+writeFileSync("CodeLingo-Studio-4.1.0.html", html);

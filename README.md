@@ -1,6 +1,6 @@
-# CodeLingo Studio 4.0.2
+# CodeLingo Studio 4.1.0
 
-The desktop and mobile app share one React entry point in src/main.tsx. The 132 activities live in src/curriculum. Each has a permanent ID. Keep IDs stable when revising lessons.
+The desktop and mobile app share one React entry point in src/main.tsx. The 136 activities live in src/curriculum. Each has a permanent ID. Keep IDs stable when revising lessons.
 
 ## Run locally
 
@@ -22,4 +22,4 @@ Keep the deployment origin stable. A downloaded HTML file and a preview deployme
 
 The production build and offline export use the same source. Do not commit dist or the generated HTML. The deployment test serves local build files with headers from vercel.json and checks CSS loading, migration and import. Run a hosted smoke test before promoting a release.
 
-The logic runner handles seat comparisons only. It does not evaluate arbitrary JavaScript.
+The Logic lessons handle seat comparisons. Project catalogue runs JavaScript in a dedicated worker using QuickJS. Each scenario gets a fresh context with time and memory limits. The web build loads the editor on demand. The offline export bundles the editor and worker into a single file.

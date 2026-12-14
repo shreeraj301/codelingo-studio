@@ -13,8 +13,8 @@ Object.defineProperty(globalThis, "localStorage", {
 });
 globalThis.matchMedia = () => ({ matches: false });
 const graded = list.filter((x) => !x.lab && ["Logic", "HTML"].includes(x.kind));
-assert.equal(list.length, 132);
-assert.equal(new Set(list.map((x) => x.id)).size, 132);
+assert.equal(list.length, 136);
+assert.equal(new Set(list.map((x) => x.id)).size, 136);
 for (const x of graded) {
   assert.equal(grade(x, x.goal), "", x.id);
   assert.ok(grade(x, x.start), x.id);
@@ -85,7 +85,7 @@ assert.throws(() => merge(current, { version: 4, records: [] }));
 db[key] = { ...current, records: {} };
 assert.equal(Object.keys(boot().records).length, 0);
 console.log(
-  "Passed 132 ID checks, " +
+  "Passed 136 ID checks, " +
     graded.length +
     " HTML and logic activities, alternatives, migration, review recovery and backup merges.",
 );

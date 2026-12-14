@@ -6,3 +6,4 @@ playwright-report/
 CodeLingo-Studio-*.html
 .vercel/
 .env*
+dist-offline/

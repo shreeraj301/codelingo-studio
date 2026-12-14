@@ -8,7 +8,7 @@ export type Activity = {
   goal: string;
   why: string;
   mode: 0 | 1 | 2 | 3;
-  kind: "CSS" | "Tailwind" | "Logic" | "HTML";
+  kind: "CSS" | "Tailwind" | "Logic" | "HTML" | "JavaScript";
   group: string;
   lab: boolean;
   special: boolean;

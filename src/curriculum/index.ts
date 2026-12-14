@@ -1,3 +1,4 @@
+import { catalogue } from "./catalogue.ts";
 import { lessons } from "./lessons.ts";
 import { practice } from "./practice.ts";
 import { debug } from "./debug.ts";
@@ -15,13 +16,18 @@ export const units = [
   "Responsive layouts",
   "Component states",
   "Conditional logic",
+  "Project catalogue",
 ];
 export const tabs = ["Learn", "Practice", "Debug", "Playground"];
 export const list = [
   ...lessons,
+  ...catalogue.filter((a) => a.mode === 0),
   ...practice,
+  ...catalogue.filter((a) => a.mode === 1),
   ...debug,
+  ...catalogue.filter((a) => a.mode === 2),
   ...playground,
+  ...catalogue.filter((a) => a.mode === 3),
   ...projects,
   ...assessments,
 ];

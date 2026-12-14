@@ -130,6 +130,8 @@ export function loadProgress() {
     }
   }
   initial.migrated401 = true;
+  if (!raw && !Object.keys(initial.records).length)
+    initial.last = "catalogue-learn";
   initial.last ??=
     core.find((a) => !initial.records[a.id]?.done)?.id || core[0].id;
   return initial;
