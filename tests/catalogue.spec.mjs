@@ -2,8 +2,19 @@ import { test, expect } from "@playwright/test";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-const offline = pathToFileURL(path.resolve("CodeLingo-Studio-4.1.0.html")).href;
+const offline = pathToFileURL(path.resolve("CodeLingo-Studio-4.3.1.html")).href;
 const button = (page, name) => page.getByRole("button", { name, exact: true });
+test.beforeEach(async ({ page }) => {
+  page.setDefaultTimeout(5500);
+  await page.addInitScript(() => {
+    if (self === top && !localStorage.getItem("codelingo.studio.4"))
+      localStorage.setItem(
+        "codelingo.studio.4",
+        JSON.stringify({ version: 4, last: "catalogue-learn", records: {} }),
+      );
+  });
+});
+const studio = (page) => page.locator(".rail43 [aria-label=Studio]").click();
 const solution =
   "function select(rows, type) { return type === 'All' ? rows : rows.filter(row => row.type === type) }";
 const combined =
@@ -20,6 +31,7 @@ async function solve(page, text) {
 }
 test("offline solution, Trace and draft persistence", async ({ page }) => {
   await page.goto(offline);
+  await studio(page);
   await expect(page.locator(".cat-summary")).toContainText("6 displayed");
   await solve(page, solution);
   await button(page, "Trace").click();
@@ -27,12 +39,14 @@ test("offline solution, Trace and draft persistence", async ({ page }) => {
   await expect(page.locator(".cat-output")).toContainText("projects[3]");
   await expect(page.locator(".cat-output")).toContainText("Kept");
   await page.reload();
+  await studio(page);
   await expect(page.locator(".cat-summary")).toContainText("2 displayed");
 });
 test("practice and debug grade combined filters, remix saves a copy", async ({
   page,
 }) => {
   await page.goto("/");
+  await studio(page);
   await solve(page, solution);
   await button(page, "Try practice").click();
   await solve(page, combined);
@@ -44,17 +58,19 @@ test("practice and debug grade combined filters, remix saves a copy", async ({
   await button(page, "Save copy").click();
   await page.getByLabel("Copy name").fill("Filtered work");
   await page
-    .locator("dialog")
+    .locator(".side43")
     .getByRole("button", { name: "Save copy" })
     .click();
   await page.reload();
+  await studio(page);
   await button(page, "Saved").click();
-  await expect(page.locator("dialog")).toContainText("Filtered work");
+  await expect(page.locator(".page43")).toContainText("Filtered work");
 });
 test("runner handles syntax errors, runaway loops and isolated globals", async ({
   page,
 }) => {
   await page.goto(offline);
+  await studio(page);
   for (const code of [
     "function select(",
     "function select(){while(true){}}",
@@ -81,13 +97,15 @@ test("production policy permits the worker and the interactive React example", a
     });
   });
   await page.goto("https://studio.test/");
+  await studio(page);
   await solve(page, solution);
   await button(page, "React").click();
   await page.getByLabel("React search").fill("house");
-  await expect(page.locator("dialog output")).toHaveText("2 found");
+  await expect(page.locator(".side43 output")).toHaveText("2 found");
 });
 test("mobile catalogue fits and switches panes", async ({ page }) => {
   await page.goto(offline);
+  await studio(page);
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     await expect(page.locator(".cat")).toBeVisible();
@@ -109,13 +127,15 @@ test("hint credit persists and a review has its own draft", async ({
   page,
 }) => {
   await page.goto(offline);
+  await studio(page);
   await button(page, "Hint").click();
   await page.keyboard.press("Escape");
   await page.reload();
+  await studio(page);
   await solve(page, solution);
   await expect(page.locator(".cat-feedback")).toContainText("Solved with help");
-  await page.locator('aside [aria-label="Review"]').click();
-  await page.locator(".catalogList button").first().click();
+  await page.locator('.rail43 [aria-label="Review"]').click();
+  await page.locator(".row43 button").first().click();
   await expect(page.locator(".headline")).toContainText("Review");
   await expect(page.getByLabel("Edit code")).toContainText("return true");
   await solve(page, solution);

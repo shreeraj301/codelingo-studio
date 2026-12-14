@@ -1,3 +1,6 @@
+import { starters } from "./starters.ts";
+import { javascriptActivities } from "./javascript.ts";
+import { reactActivities } from "./react.ts";
 import { catalogue } from "./catalogue.ts";
 import { lessons } from "./lessons.ts";
 import { practice } from "./practice.ts";
@@ -28,10 +31,20 @@ export const list = [
   ...catalogue.filter((a) => a.mode === 2),
   ...playground,
   ...catalogue.filter((a) => a.mode === 3),
+  ...[...javascriptActivities, ...reactActivities].filter((x) => !x.special),
   ...projects,
+  ...[...javascriptActivities, ...reactActivities].filter(
+    (x) => x.group === "Projects",
+  ),
   ...assessments,
+  ...[...javascriptActivities, ...reactActivities].filter(
+    (x) => x.group === "Assessments",
+  ),
 ];
-export const get = (id: string) => list.find((a) => a.id === id) || list[0];
+export { starters };
+export const workspaces = [...list, ...starters];
+export const get = (id: string) =>
+  workspaces.find((a) => a.id === id) || list[0];
 export const core = list.filter((x) => !x.mode && !x.special);
 export const groups = (i: number) =>
   Array.from(new Set(list.filter((x) => x.mode === i).map((x) => x.group)));

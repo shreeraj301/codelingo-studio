@@ -1,3 +1,4 @@
+import { css } from "@codemirror/lang-css";
 import { useEffect, useRef } from "react";
 import {
   EditorView,
@@ -34,6 +35,8 @@ const highlight = HighlightStyle.define([
 ]);
 type Props = {
   initial: string;
+  filename?: string;
+  check?: () => void;
   change: (text: string) => void;
   run: () => void;
   busy: boolean;
@@ -49,7 +52,12 @@ export function Editor(props: Props) {
       parent: host.current!,
       doc: latest.current.initial,
       extensions: [
-        javascript(),
+        props.filename?.endsWith(".css")
+          ? css()
+          : javascript({
+              jsx: true,
+              typescript: /\.tsx?$/.test(props.filename ?? ""),
+            }),
         history(),
         lineNumbers(),
         highlightActiveLine(),
@@ -62,7 +70,7 @@ export function Editor(props: Props) {
           {
             key: "Mod-Enter",
             run() {
-              latest.current.run();
+              (latest.current.check ?? latest.current.run)();
               return true;
             },
           },
@@ -86,7 +94,8 @@ export function Editor(props: Props) {
     <>
       <div className="cat-bar">
         <strong>
-          <i>JS</i>catalogue.js
+          <i>{props.filename?.split(".").pop()?.toUpperCase() || "JS"}</i>
+          {props.filename || "catalogue.js"}
         </strong>
         <div>
           <button

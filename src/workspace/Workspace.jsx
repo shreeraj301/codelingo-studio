@@ -1,3 +1,4 @@
+import { Source as Editor } from "../controls";
 import { Diagram } from "./Diagram";
 import { Sliders, Brief, notes } from "./teach";
 import React, { useState, useEffect, useRef } from "react";
@@ -12,7 +13,6 @@ import {
   Copy,
   Code2,
   RotateCcw,
-  GripVertical,
   BookOpen,
   Monitor,
   Smartphone,
@@ -36,7 +36,6 @@ import {
   options,
   table,
   compare,
-  output,
 } from "../engine";
 import { Scene } from "./scene";
 const quiz = [
@@ -113,34 +112,6 @@ const pretty = (x, s) =>
     : x.kind === "HTML"
       ? s.replace(/>\s*</g, ">\n<")
       : s;
-function highlight(code) {
-  return code
-    .split(
-      /(<\/?[\w-]+|\/?>|"[^"]*"|[\w-]+(?=:)|#[\da-f]+|\b\d+(?:px|rem|fr|%)?|\bseats\b)/gi,
-    )
-    .map((s, i) => (
-      <span
-        key={i}
-        className={
-          s.startsWith("<") || s.endsWith(">")
-            ? "violet"
-            : /^["#0-9]/.test(s)
-              ? "teal"
-              : i % 2
-                ? "blue"
-                : ""
-        }
-      >
-        {s}
-      </span>
-    ));
-}
-const desc = {
-  HTML: "Use paired HTML tags. Inputs have no closing tag.",
-  CSS: "Edit declarations for the selected element. End each with a semicolon.",
-  Logic: "Compare seats to a whole number with <, >, <=, >=, === or !==.",
-  Tailwind: "Separate utilities with spaces. Use md: for 768px and above.",
-};
 const labels = {
   padding: "Padding",
   "font-size": "Size",
@@ -155,65 +126,6 @@ const labels = {
   "flex-direction": "Direction",
   "grid-template-columns": "Columns",
 };
-function Editor({ x, line, edit, area }) {
-  const pre = useRef();
-  const prefix =
-    x.kind === "CSS"
-      ? "." + x.scene + " {"
-      : x.kind === "Tailwind"
-        ? "<" + (x.scene === "action" ? "button" : "div") + ' class="'
-        : x.kind === "Logic"
-          ? "if ("
-          : "";
-  const suffix =
-    x.kind === "CSS"
-      ? "}"
-      : x.kind === "Tailwind"
-        ? '"> … </' + (x.scene === "action" ? "button" : "div") + ">"
-        : x.kind === "Logic"
-          ? ') { show("' +
-            output(x, "seats >= 0", 1) +
-            '") }\nelse { show("' +
-            output(x, "seats < 0", 1) +
-            '") }'
-          : "";
-  const lines = line.split("\n");
-  return (
-    <div className="source">
-      {prefix && <div className="codewrap">{highlight(prefix)}</div>}
-      <div className="entry">
-        <div aria-hidden="true" className="nums">
-          {lines.map((s, i) => (
-            <div key={i}>
-              <i>{i + 1}</i>
-              {s || " "}
-            </div>
-          ))}
-        </div>
-        <div className="writebox">
-          <pre ref={pre} aria-hidden="true">
-            {highlight(line)}
-            {"\n"}
-          </pre>
-          <textarea
-            ref={area}
-            aria-label="Edit code"
-            value={line}
-            onChange={(e) => edit(e.target.value)}
-            maxLength={1800}
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") e.target.blur();
-            }}
-          />
-        </div>
-      </div>
-      {suffix && <div className="codewrap">{highlight(suffix)}</div>}
-    </div>
-  );
-}
 function Inspector({ x, line, edit, area, wide, state, mode, setMode }) {
   const html = x.kind === "HTML",
     logic = x.kind === "Logic",
@@ -477,6 +389,8 @@ export function Work({
   previous,
   end,
   library,
+  openControls,
+  confirmReset,
 }) {
   const initial = pretty(x, x.start),
     [stack, setStack] = useState([
@@ -498,8 +412,7 @@ export function Work({
     [name, setName] = useState(x.title),
     [show, setShow] = useState((x.mode === 0 && !x.special && !retry) || x.lab),
     [assist, setAssist] = useState(false);
-  const frame = useRef(),
-    area = useRef(),
+  const area = useRef(),
     helped =
       assist ||
       hint > 0 ||
@@ -553,7 +466,7 @@ export function Work({
     setTarget(false);
     const err = grade(x, line);
     setResult(err || "ok");
-    attempt(!err, helped);
+    attempt(!err, helped, err);
     requestAnimationFrame(() =>
       document
         .querySelector("footer .status")
@@ -562,13 +475,14 @@ export function Work({
   }
   useEffect(() => {
     const press = (e) => {
-        if (document.querySelector("dialog[open],:popover-open")) return;
+        if (document.querySelector(".confirm43,.finder43,:popover-open"))
+          return;
         if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
           e.preventDefault();
           check();
           return;
         }
-        if (e.target.closest("textarea,input")) return;
+        if (e.target.closest("textarea,input,[contenteditable]")) return;
         if (
           e.key.toLowerCase() === "c" &&
           !e.ctrlKey &&
@@ -603,13 +517,6 @@ export function Work({
       area.current.select();
       toast("Code selected. Press Ctrl or ⌘ + C.");
     }
-  };
-  const scale = (v) => {
-    const k = Math.min(
-      50,
-      Math.max(35, Math.ceil(36100 / frame.current.clientWidth)),
-    );
-    patch({ split: Math.min(100 - k, Math.max(k, Math.round(v))) });
   };
   const canvas = (
     <div className="canvas">
@@ -699,21 +606,23 @@ export function Work({
         )}
       </div>
       {!x.lab && <p className="task">{x.task}</p>}
-      {x.special && <Brief x={x} line={line} />}
+
       {hint > 0 && (
-        <div className="explanation">
-          <p>{x.why}</p>
-          {hint >= 2 && <p>{tip}</p>}
-          {hint >= 3 && <pre>{goal}</pre>}
-          {hint < 3 && (
-            <button onClick={help}>
-              {hint === 1 ? "Another hint" : "Reveal solution"}
-              <ArrowRight />
-            </button>
-          )}
-        </div>
+        <Modal title="Hint" close={() => setHint(0)}>
+          <div className="explanation">
+            <p>{x.why}</p>
+            {hint >= 2 && <p>{tip}</p>}
+            {hint >= 3 && <pre>{goal}</pre>}
+            {hint < 3 && (
+              <button onClick={help}>
+                {hint === 1 ? "Another hint" : "Reveal solution"}
+                <ArrowRight />
+              </button>
+            )}
+          </div>
+        </Modal>
       )}
-      <div className="frame" ref={frame} style={{ "--split": d.split + "%" }}>
+      <div className="frame">
         <section className="editor pane">
           <div className="bar">
             <strong>
@@ -731,7 +640,10 @@ export function Work({
               >
                 <Redo2 />
               </Tool>
-              <Tool title="Reset" click={() => edit(initial)}>
+              <Tool
+                title="Reset"
+                click={() => confirmReset(() => edit(initial))}
+              >
                 <RotateCcw />
               </Tool>
               <Tool title="Copy code" click={copy}>
@@ -745,6 +657,32 @@ export function Work({
               {issues}
             </div>
           )}
+          {!show && (
+            <div className="enableAssist">
+              <button
+                className="quiet43"
+                onClick={() => {
+                  setShow(true);
+                  setAssist(true);
+                  if (!x.lab) {
+                    if (retry)
+                      patch({
+                        reviewDraft: { id: x.id, text: line, help: true },
+                      });
+                    else
+                      patch({
+                        records: {
+                          ...d.records,
+                          [x.id]: { ...d.records[x.id], hint: true },
+                        },
+                      });
+                  }
+                }}
+              >
+                {x.lab ? "Open controls" : "Use assistance"}
+              </button>
+            </div>
+          )}
           <div className="manual">
             <button onClick={() => setPopup("ref")}>
               <BookOpen />
@@ -752,6 +690,10 @@ export function Work({
             </button>
             <button
               onClick={() => {
+                if (innerWidth <= 800) {
+                  openControls();
+                  if (show) return;
+                }
                 if (!show && !x.lab && (retry || x.mode || x.special)) {
                   setAssist(true);
                   if (retry)
@@ -789,32 +731,6 @@ export function Work({
             />
           )}
         </section>
-        <div
-          className="divider"
-          role="separator"
-          aria-label="Editor width"
-          aria-valuenow={d.split}
-          aria-valuemin="35"
-          aria-valuemax="65"
-          aria-orientation="vertical"
-          tabIndex={0}
-          onDoubleClick={() => scale(46)}
-          onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
-          onPointerMove={(e) => {
-            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-              const b = frame.current.getBoundingClientRect();
-              scale(((e.clientX - b.left) / b.width) * 100);
-            }
-          }}
-          onKeyDown={(e) => {
-            if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
-              e.preventDefault();
-              scale(d.split + (e.key === "ArrowLeft" ? -2 : 2));
-            }
-          }}
-        >
-          <GripVertical />
-        </div>
         <section className={"pane preview" + (mini ? " mini" : "")}>
           <div className="bar">
             <strong>
@@ -889,7 +805,7 @@ export function Work({
             </>
           ) : (
             <span>
-              {retry ? "Review" : x.group} · {number} of {total}
+              {number} of {total}
             </span>
           )}
         </div>
@@ -933,6 +849,7 @@ export function Work({
       {popup === "ref" && (
         <Modal title={x.kind + " reference"} close={close}>
           <div className="reference">
+            {x.special && <Brief x={x} line={line} />}
             <h3>{notes[x.unit][0]}</h3>
             <Diagram unit={x.unit} />
             <p>{notes[x.unit][1]}</p>
@@ -960,7 +877,7 @@ export function Work({
               )}
             </div>
             <hr />
-            <p>{desc[x.kind]}</p>
+
             {x.kind === "HTML" ? (
               <p>
                 Headings h1 to h3, p, strong, span, div, article, section, main,

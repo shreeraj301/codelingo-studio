@@ -13,8 +13,8 @@ Object.defineProperty(globalThis, "localStorage", {
 });
 globalThis.matchMedia = () => ({ matches: false });
 const graded = list.filter((x) => !x.lab && ["Logic", "HTML"].includes(x.kind));
-assert.equal(list.length, 136);
-assert.equal(new Set(list.map((x) => x.id)).size, 136);
+assert.equal(list.length, 400);
+assert.equal(new Set(list.map((x) => x.id)).size, 400);
 for (const x of graded) {
   assert.equal(grade(x, x.goal), "", x.id);
   assert.ok(grade(x, x.start), x.id);

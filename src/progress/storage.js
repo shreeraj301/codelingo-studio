@@ -1,4 +1,4 @@
-import { list, core } from "../curriculum/index.ts";
+import { workspaces, core } from "../curriculum/index.ts";
 export const key = "codelingo.studio.4";
 function read(k) {
   try {
@@ -10,6 +10,10 @@ function read(k) {
 const days = [1, 3, 7, 14, 30];
 export const now = () => Date.now();
 export const nextDate = (i) => now() + 86400000 * days[Math.min(i, 4)];
+const placementAnswers = (values) =>
+  Array.isArray(values)
+    ? values.filter((v) => Number.isInteger(v) && v >= 0 && v <= 2).slice(0, 32)
+    : [];
 export function mergeProgress(base, data, local = false) {
   const old = data?.state?.completed;
   const is4 =
@@ -22,7 +26,7 @@ export function mergeProgress(base, data, local = false) {
     drafts = { ...base.drafts },
     saved = [...base.saved],
     origins = { ...base.origins };
-  for (const a of list) {
+  for (const a of workspaces) {
     const id = a.id,
       rec = data.records?.[id];
     if (
@@ -40,19 +44,25 @@ export function mergeProgress(base, data, local = false) {
       };
     } else if (local && rec && typeof rec === "object" && !a.lab)
       records[id] = { attempts: +rec.attempts || 0, hint: !!rec.hint };
+    if (records[id] && rec?.applied) records[id].applied = true;
+    if (records[id] && typeof rec?.mistake?.text === "string")
+      records[id].mistake = {
+        text: rec.mistake.text.slice(0, 800),
+        time: Number(rec.mistake.time) || 0,
+      };
     const draft = data.drafts?.[id];
     if (is4 && typeof draft === "string" && drafts[id] == null) {
       drafts[id] = draft;
       if (
         a.lab &&
-        list.some((x) => x.id === data.origins?.[id] && x.kind === a.kind)
+        workspaces.some((x) => x.id === data.origins?.[id] && x.kind === a.kind)
       )
         origins[id] = data.origins[id];
     }
   }
   for (const v of Array.isArray(data.saved) ? data.saved : []) {
     if (
-      !list.some((a) => a.lab && a.id === v?.id) ||
+      !workspaces.some((a) => a.lab && a.id === v?.id) ||
       typeof v.code !== "string" ||
       typeof v.name !== "string"
     )
@@ -66,10 +76,18 @@ export function mergeProgress(base, data, local = false) {
         id: v.id,
         name: v.name,
         code: v.code,
-        origin: list.some((a) => a.id === v.origin) ? v.origin : null,
+        origin: workspaces.some((a) => a.id === v.origin) ? v.origin : null,
       });
   }
-  return { records, drafts, saved, origins };
+  return {
+    records,
+    drafts,
+    saved,
+    origins,
+    placement: base.placement?.length
+      ? base.placement
+      : placementAnswers(data.placement),
+  };
 }
 export function loadProgress() {
   const raw = read(key);
@@ -100,7 +118,7 @@ export function loadProgress() {
       initial.split = Math.min(65, Math.max(35, raw.split));
     for (const k of ["last", "tab0", "tab1", "tab2", "tab3"])
       if (
-        list.some(
+        workspaces.some(
           (a) => a.id === raw[k] && (k === "last" || k === "tab" + a.mode),
         )
       )
@@ -130,8 +148,7 @@ export function loadProgress() {
     }
   }
   initial.migrated401 = true;
-  if (!raw && !Object.keys(initial.records).length)
-    initial.last = "catalogue-learn";
+  if (!raw && !Object.keys(initial.records).length) initial.last = core[0].id;
   initial.last ??=
     core.find((a) => !initial.records[a.id]?.done)?.id || core[0].id;
   return initial;

@@ -18,15 +18,13 @@ export function ProjectList({ projects, types }) {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      <select
-        aria-label="React category"
-        value={type}
-        onChange={(e) => setType(e.target.value)}
-      >
+      <div className="reactChoices">
         {types.map((t) => (
-          <option key={t}>{t}</option>
+          <button key={t} aria-pressed={type === t} onClick={() => setType(t)}>
+            {t}
+          </button>
         ))}
-      </select>
+      </div>
       <output>{results.length} found</output>
       {results.map((p) => (
         <p key={p.id}>{p.name}</p>

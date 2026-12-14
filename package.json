@@ -1,6 +1,6 @@
 {
   "name": "codelingo-studio",
-  "version": "4.1.0",
+  "version": "4.3.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,9 @@
     "test": "node --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "test:browser": "npm run build && npm run export && playwright test"
+    "test:browser": "npm run build && npm run export && playwright test",
+    "test:review": "node tests/review/smoke.cjs 1632 900 audit.cjs && node tests/review/smoke.cjs 1632 900 engines.cjs && node tests/review/smoke.cjs 1632 900 grid.cjs && node tests/review/smoke.cjs 1632 900 regression.cjs && node tests/review/smoke.cjs 1632 900 visual.cjs",
+    "screenshots": "node tests/review/smoke.cjs 1440 900 screens.cjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
@@ -24,7 +26,11 @@
     "lucide-react": "1.89.0",
     "quickjs-emscripten-core": "^0.32.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@ui-sdk/react": "0.1.0-beta.25",
+    "@ui-sdk/core": "0.1.0-beta.25",
+    "@codemirror/lang-html": "6.4.12",
+    "@codemirror/lang-css": "6.3.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",

@@ -25,9 +25,18 @@ const css = asset(".css").replace(/\/Geist(Mono)?\.ttf/g, (f) =>
 const js = asset(".js")
   .replaceAll("/favicon.svg", icon)
   .replace(/<\/script/gi, "<\\/script");
+const runtime =
+  "globalThis.__embeddedRunner=" +
+  JSON.stringify(data("runner.html", "text/html").split(",")[1]) +
+  ";globalThis.__checker=" +
+  JSON.stringify(data("compiler.gz", "application/gzip").split(",")[1]) +
+  ";";
 const html = read("index.html")
   .replace("/favicon.svg", icon)
   .replace(/<script[^>]+><\/script>/, "")
   .replace(/<link rel="stylesheet"[^>]+>/, () => "<style>" + css + "</style>")
-  .replace("</body>", () => '<script type="module">' + js + "</script></body>");
-writeFileSync("CodeLingo-Studio-4.1.0.html", html);
+  .replace(
+    "</body>",
+    () => '<script type="module">' + runtime + js + "</script></body>",
+  );
+writeFileSync("CodeLingo-Studio-4.3.1.html", html);
